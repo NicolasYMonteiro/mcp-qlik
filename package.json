@@ -1,0 +1,42 @@
+{
+  "name": "mcp-qlik",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP de leitura Qlik Sense (engine QIX) para o Painel Geral do Secretário",
+  "type": "module",
+  "bin": {
+    "mcp-qlik": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "smoke": "tsx scripts/smoke.ts",
+    "smoke:write": "tsx scripts/smoke-write.ts",
+    "smoke:closed-loop": "tsx scripts/smoke-closed-loop.ts",
+    "smoke:mashup": "tsx scripts/smoke-mashup.ts",
+    "smoke:fase1": "tsx scripts/validate-fase1-publish.ts",
+    "smoke:reload": "tsx scripts/smoke-reload.ts",
+    "smoke:stdio": "node scripts/mcp-stdio-smoke.mjs",
+    "catalog:build": "tsx scripts/build-catalog.ts",
+    "login:capture": "tsx scripts/login-capture.ts",
+    "mashup:upload": "tsx scripts/mashup-upload.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.2",
+    "dotenv": "^16.4.7",
+    "enigma.js": "^2.14.0",
+    "playwright": "^1.64.1",
+    "ws": "^8.18.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/ws": "^8.18.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

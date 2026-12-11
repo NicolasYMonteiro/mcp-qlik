@@ -1,0 +1,163 @@
+{
+  "generatedAt": "2026-11-05",
+  "source": "docs/qlik-e-mashup.md",
+  "host": "bihomologa.salvador.ba.gov.br",
+  "indicators": [
+    {
+      "key": "sifilis",
+      "appId": "154738f5-1885-4023-a3d2-8b4f15a057e9",
+      "objectOrMeasure": "lib:uLeC",
+      "purpose": "Taxa de incidência de sífilis congênita (mestra `Indicador - Taxa de Incidência de Sífilis Congênita`). Ano: `Ano Mashup`. Distrito: `Distrito Residência`. Meta 7,5"
+    },
+    {
+      "key": "hanseniase",
+      "appId": "d109b04d-65f4-4215-a7b6-80700640c83b",
+      "objectOrMeasure": "lib:qCBpYj",
+      "purpose": "Contatos examinados. Ano: `ANO`. Distrito: `DISTRITO_SANITARIO`. Escala 100. Meta 53%"
+    },
+    {
+      "key": "tuberculose",
+      "appId": "31687151-bb8c-44ed-8d7c-e342dd896cfe",
+      "objectOrMeasure": "lib:RAsCqu",
+      "purpose": "Proporção de cura. Medida mestra `RAsCqu` num hipercubo de sessão. O app abre com `_Flag_Meta_Denominador = SIM`, que zera a medida; o mashup limpa esse campo. Ano nas variáveis `vAnoBase` e `vAnoBasePEG`. Distrito: `Distrito Sanitário Paciente`. Meta 81,3%"
+    },
+    {
+      "key": "leptospirose",
+      "appId": "ea0ab2c7-8fed-4a21-9fc6-e0ecfcdf5c26",
+      "objectOrMeasure": "Nsp",
+      "purpose": "Taxa de letalidade — **permanece objeto KPI** (id de medida citado `1d57e5d2` não resolve no engine). Ano: `Data Primeiros Sintomas.Tempo.Ano`. Distrito: `Distrito Sanitário Paciente`. Município fixo `SALVADOR`. Meta 11,1%"
+    },
+    {
+      "key": "mortalidade materna",
+      "appId": "bf989210-c764-4f7f-b046-09af0319d846",
+      "objectOrMeasure": "lib:QYHceP",
+      "purpose": "Razão materna (mestra `Razão de Motalidade Materna`). Ano: `Data.Tempo.Ano`. Distrito: `Distrito Sanitário`"
+    },
+    {
+      "key": "mortalidade infantil",
+      "appId": "bf989210-c764-4f7f-b046-09af0319d846",
+      "objectOrMeasure": "lib:yeHkw",
+      "purpose": "Taxa infantil. Ano: `Data.Tempo.Ano`. Distrito: `Distrito Sanitário`"
+    },
+    {
+      "key": "vacinal hepatite B",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:vmybD",
+      "purpose": "Cobertura Hepatite B (<30 dias). Meta 95%. Ano: `Ano`. Distrito: `Distrito Sanitário Residência`"
+    },
+    {
+      "key": "vacinal BCG",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:NumVv",
+      "purpose": "Cobertura BCG. Meta 90%"
+    },
+    {
+      "key": "vacinal pentavalente",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:cvmNmNM",
+      "purpose": "Cobertura pentavalente. Meta 95%"
+    },
+    {
+      "key": "vacinal poliomielite",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:Lwfer",
+      "purpose": "Cobertura poliomielite. Meta 95%"
+    },
+    {
+      "key": "vacinal pneumo",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:tzfjcMp",
+      "purpose": "Cobertura pneumocócica. Meta 95%"
+    },
+    {
+      "key": "vacinal rotavírus",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:MpTHtZZ",
+      "purpose": "Cobertura rotavírus. Meta 90%"
+    },
+    {
+      "key": "vacinal meningo C",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:41634266-0706-4941-aed9-ce276662dc1c",
+      "purpose": "Cobertura meningocócica C. Meta 95%"
+    },
+    {
+      "key": "vacinal febre amarela",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "lib:pLDZm",
+      "purpose": "Cobertura febre amarela. Meta 95%"
+    },
+    {
+      "key": "vacinal atualização",
+      "appId": "89079df9-5269-4037-8332-7b7acbc8a5f6",
+      "objectOrMeasure": "ZkRJLUf",
+      "purpose": "Texto de período (`set/2026` na folha). Não é card"
+    },
+    {
+      "key": "regulação abertas",
+      "appId": "01347348-e5af-4911-ad45-c0c39a9ae3c1",
+      "objectOrMeasure": "lib:THmj",
+      "purpose": "Solicitações em aberto. Distrito: `Distrito Sanitário`. Sem campo de ano. Limpa `Indicador Hospitalar DRCA`"
+    },
+    {
+      "key": "regulação motivo",
+      "appId": "01347348-e5af-4911-ad45-c0c39a9ae3c1",
+      "objectOrMeasure": "wxsevh",
+      "purpose": "Três primeiras linhas do Pareto de motivo por grupo, já ordenado. O gráfico não é desenhado"
+    },
+    {
+      "key": "regulação unidade",
+      "appId": "01347348-e5af-4911-ad45-c0c39a9ae3c1",
+      "objectOrMeasure": "JpfdB",
+      "purpose": "Três primeiras linhas do Pareto de unidade de origem"
+    },
+    {
+      "key": "regulação tempo",
+      "appId": "01347348-e5af-4911-ad45-c0c39a9ae3c1",
+      "objectOrMeasure": "lib:UvcUHqL",
+      "purpose": "Tempo médio de fechamento (mestra Indicador 11). Mashup limpa `Indicador Hospitalar DRCA`"
+    },
+    {
+      "key": "arbovirose notificados",
+      "appId": "2a77545d-4013-4be8-a89e-5c22bb94392b",
+      "objectOrMeasure": "lib:PzyaHm",
+      "purpose": "Casos notificados. Ano: `Ano`. Distrito: `Distrito Sanitário Paciente`"
+    },
+    {
+      "key": "arbovirose prováveis",
+      "appId": "2a77545d-4013-4be8-a89e-5c22bb94392b",
+      "objectOrMeasure": "lib:Mrgp",
+      "purpose": "Casos prováveis"
+    },
+    {
+      "key": "arbovirose confirmados",
+      "appId": "2a77545d-4013-4be8-a89e-5c22bb94392b",
+      "objectOrMeasure": "lib:RGBfSj",
+      "purpose": "Casos confirmados"
+    },
+    {
+      "key": "arbovirose descartados",
+      "appId": "2a77545d-4013-4be8-a89e-5c22bb94392b",
+      "objectOrMeasure": "lib:CPpvkks",
+      "purpose": "Casos descartados"
+    },
+    {
+      "key": "arbovirose óbitos",
+      "appId": "2a77545d-4013-4be8-a89e-5c22bb94392b",
+      "objectOrMeasure": "lib:ZMTCB",
+      "purpose": "Óbitos"
+    },
+    {
+      "key": "arbovirose carga",
+      "appId": "2a77545d-4013-4be8-a89e-5c22bb94392b",
+      "objectOrMeasure": "sJjTcrr",
+      "purpose": "Data da carga. Linha de período, não é card"
+    }
+  ],
+  "referenceSheets": {
+    "vacinal": "89079df9-5269-4037-8332-7b7acbc8a5f6/sheet/02e68522-f6d3-4488-8653-4f9a12d9305c",
+    "regulacao": "01347348-e5af-4911-ad45-c0c39a9ae3c1/sheet/6a92ee9b-bbf8-484b-966a-0126a4d6af64",
+    "tuberculose": "31687151-bb8c-44ed-8d7c-e342dd896cfe/sheet/66bf55a1-b03d-4113-aa89-9ac9d5dce04a",
+    "arbovirose": "2a77545d-4013-4be8-a89e-5c22bb94392b/sheet/63d45627-d52a-45f3-8f60-f0d257dc9d37"
+  }
+}
