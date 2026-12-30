@@ -25,4 +25,4 @@ npm run docker:build
 npm run docker:smoke
 ```
 
-O cliente MCP chama `bin/run-mcp-docker.mjs` com Node. O login usa noVNC e as ferramentas de mashup acessam a pasta `Projetos`. Detalhes em [docs/docker.md](docs/docker.md).
+O cliente MCP chama `bin/run-mcp-docker.mjs` com Node. O login usa noVNC e as ferramentas de mashup acessam as pastas listadas em `QLIK_DOCKER_MOUNTS`. Detalhes em [docs/docker.md](docs/docker.md).

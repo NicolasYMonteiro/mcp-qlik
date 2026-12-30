@@ -7,7 +7,7 @@ flowchart LR
   Client[Cliente MCP] -->|stdio| Launcher[Launcher no Windows]
   Launcher -->|stdio| Container[Contêiner mcp-qlik]
   Container --> Qlik[Qlik Sense]
-  Container --> Projetos["/workspace = Projetos"]
+  Container --> Projetos["/workspace = .env e pastas liberadas"]
   Container -->|login| NoVNC[noVNC em 127.0.0.1]
   Launcher -->|abre a página de login| NoVNC
 ```
@@ -64,18 +64,19 @@ As listas de cada perfil ficam em [`src/tools/register.ts`](../src/tools/registe
 
 ## Arquivos e credenciais
 
-- A pasta que contém este repositório (`Projetos`) é montada em `/workspace` com leitura e escrita.
+- O contêiner recebe apenas o `.env` deste repositório, somente leitura no perfil `read`.
+- Nos perfis `write` e `all`, `QLIK_DOCKER_MOUNTS` lista as pastas vizinhas montadas em `/workspace` com leitura e escrita, separadas por vírgula. Exemplo: `"QLIK_DOCKER_MOUNTS": "app-cisd-mashup,vigilaaps"`. Sem essa variável, nenhum projeto é montado.
 - As credenciais são lidas e gravadas em `/workspace/mcp-qlik/.env` por meio de `QLIK_ENV_PATH`, definido em [`src/config.ts`](../src/config.ts) e usado também por [`src/auth/loginCapture.ts`](../src/auth/loginCapture.ts).
 - [`src/mashup/localPaths.ts`](../src/mashup/localPaths.ts) resolve os caminhos de `qlik_mashup_save` e `qlik_mashup_fetch`.
 
 No contêiner, os caminhos de mashup seguem estas regras:
 
 - Caminhos do Windows dentro de `Projetos` são convertidos para `/workspace`.
-- Caminhos relativos partem de `Projetos`, por exemplo `app-cisd-mashup/dist`. Em `qlik_mashup_save`, se o arquivo não existir ali, a busca continua dentro de `mcp-qlik`.
-- Caminhos fora de `Projetos`, arquivos `.env*` e pastas `.git` são recusados.
+- Caminhos relativos partem de `Projetos`, por exemplo `app-cisd-mashup/dist`.
+- Caminhos fora das pastas montadas, arquivos `.env*` e pastas `.git` são recusados.
 - As respostas mostram o caminho no formato do Windows.
 
-**Limite de segurança:** essas regras valem para as ferramentas de mashup. O processo do contêiner continua com acesso técnico a toda a pasta `Projetos`, inclusive aos `.env` dos outros projetos.
+**Limite de segurança:** dentro de cada pasta montada, o bloqueio de `.env*` e `.git` vale só para as ferramentas de mashup. Liste em `QLIK_DOCKER_MOUNTS` apenas os projetos necessários.
 
 ## Login via noVNC
 

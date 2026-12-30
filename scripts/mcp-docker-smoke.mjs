@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
@@ -23,12 +23,26 @@ function containers() {
   return out.stdout.split(/\r?\n/).filter(Boolean);
 }
 
+const mountDir = mkdtempSync(join(dirname(root), 'mcp-qlik-smoke-'));
+const mountName = basename(mountDir);
+process.on('exit', () => rmSync(mountDir, { recursive: true, force: true }));
+
+function checkMounts(name, profile) {
+  const out = spawnSync('docker', ['inspect', '--format', '{{json .Mounts}}', name], { encoding: 'utf8' });
+  const mounts = JSON.parse(out.stdout).filter((m) => m.Destination.startsWith('/workspace'));
+  const env = `/workspace/${basename(root)}/.env`;
+  const expected = profile === 'read' ? [env] : [env, `/workspace/${mountName}`];
+  assert.deepEqual(mounts.map((m) => m.Destination).sort(), expected.sort(), `montagens em ${profile}`);
+  assert.equal(mounts.find((m) => m.Destination === env).RW, profile !== 'read');
+  console.log(`montagens[${profile}] ok`);
+}
+
 async function withServer(profile, fn) {
   const before = new Set(containers());
   const child = spawn(process.execPath, [join(root, 'bin', 'run-mcp-docker.mjs')], {
     cwd: root,
     stdio: ['pipe', 'pipe', 'pipe'],
-    env: { ...process.env, QLIK_MCP_PROFILE: profile, QLIK_DOCKER_NO_BROWSER: '1' },
+    env: { ...process.env, QLIK_MCP_PROFILE: profile, QLIK_DOCKER_NO_BROWSER: '1', QLIK_DOCKER_MOUNTS: `${mountName},..` },
   });
   const exited = new Promise((r) => child.once('exit', r));
   let stderr = '';
@@ -152,6 +166,17 @@ function checkPaths() {
       `,
       ['--mount', `type=bind,source=${ws},target=/workspace`, '-e', 'QLIK_WORKSPACE_HOST=C:\\Projetos'],
     );
+    inContainer(
+      `
+      import assert from 'node:assert/strict';
+      import { resolveLocalPath as r } from '/app/dist/mashup/localPaths.js';
+      assert.equal(r('app/a.js', 'write'), '/workspace/app/a.js');
+      assert.throws(() => r('outro/a.js', 'write'), /QLIK_DOCKER_MOUNTS/);
+      assert.throws(() => r('app/../outro/a.js', 'read'), /QLIK_DOCKER_MOUNTS/);
+      `,
+      ['--mount', `type=bind,source=${ws},target=/workspace`, '-e', 'QLIK_WORKSPACE_HOST=C:\\Projetos',
+        '-e', 'QLIK_WORKSPACE_MOUNTS=["app"]'],
+    );
     console.log('caminhos ok');
   } finally {
     rmSync(ws, { recursive: true, force: true });
@@ -220,6 +245,7 @@ try {
     await withServer(profile, async (srv) => {
       assert.equal(srv.tools.length, EXPECTED[profile], `contagem de tools em ${profile}`);
       console.log(`tools[${profile}] ${srv.tools.length}`);
+      checkMounts(srv.name, profile);
       if (profile === 'read') {
         const cat = await srv.call('qlik_catalog', { keyContains: 'tuberculose' });
         assert.ok(JSON.stringify(cat.data).includes('lib:RAsCqu'), 'catálogo sem RAsCqu');

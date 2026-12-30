@@ -16,14 +16,25 @@ type Workspace = {
   host: string;
   root: string;
   repo: string;
+  mounts: string[] | null;
 };
+
+function parseMounts(raw: string | undefined): string[] | null {
+  if (raw === undefined) return null;
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.map(String) : [];
+  } catch {
+    return [];
+  }
+}
 
 function workspace(): Workspace | null {
   const host = process.env.QLIK_WORKSPACE_HOST?.trim();
   if (!host) return null;
   const root = posix.resolve(process.env.QLIK_WORKSPACE_ROOT?.trim() || '/workspace');
   const repo = process.env.QLIK_WORKSPACE_REPO?.trim() || 'mcp-qlik';
-  return { host: win32.resolve(host), root, repo };
+  return { host: win32.resolve(host), root, repo, mounts: parseMounts(process.env.QLIK_WORKSPACE_MOUNTS) };
 }
 
 function isInside(root: string, path: string): boolean {
@@ -54,6 +65,13 @@ function assertAllowed(ws: Workspace, path: string, raw: string): void {
       throw new Error(`caminho protegido: ${raw}`);
     }
   }
+  if (ws.mounts) {
+    const top = posix.relative(ws.root, path).split('/')[0] ?? '';
+    if (!ws.mounts.includes(top)) {
+      const list = ws.mounts.length ? ws.mounts.join(', ') : 'nenhuma';
+      throw new Error(`pasta não montada no contêiner: ${raw} (montadas: ${list}; ajuste QLIK_DOCKER_MOUNTS)`);
+    }
+  }
 }
 
 function check(ws: Workspace, path: string, raw: string): string {
@@ -78,6 +96,7 @@ function resolveInWorkspace(ws: Workspace, raw: string, mode: LocalPathMode): st
     return check(ws, posix.resolve(normalized), raw);
   }
 
+  if (ws.mounts) return check(ws, posix.resolve(ws.root, normalized), raw);
   const primary = check(ws, posix.resolve(ws.root, normalized), raw);
   if (mode === 'write' || existsSync(primary)) return primary;
   const fallback = check(ws, posix.resolve(ws.root, ws.repo, normalized), raw);

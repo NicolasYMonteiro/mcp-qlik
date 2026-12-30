@@ -2,10 +2,10 @@
 // Inicia o mcp-qlik em contêiner, mantendo o stdio do cliente MCP.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const IMAGE = process.env.QLIK_DOCKER_IMAGE || 'mcp-qlik:local';
@@ -38,10 +38,32 @@ function openBrowser(url) {
   child.unref();
 }
 
+const canWrite = profile === 'write' || profile === 'all';
+const envFile = join(repo, '.env');
+if (!existsSync(envFile)) writeFileSync(envFile, '');
+
+// Só as pastas listadas em QLIK_DOCKER_MOUNTS entram no contêiner, e apenas nos perfis de escrita.
+const mounts = [];
+if (canWrite) {
+  for (const raw of (process.env.QLIK_DOCKER_MOUNTS || '').split(new RegExp(`[${delimiter},]`))) {
+    const entry = raw.trim();
+    if (!entry) continue;
+    const valid = !/[\\/:]/.test(entry) && entry !== '.' && entry !== '..' &&
+      entry.toLowerCase() !== repoName.toLowerCase();
+    if (!valid || !statSync(join(workspace, entry), { throwIfNoEntry: false })?.isDirectory()) {
+      log(`QLIK_DOCKER_MOUNTS: pasta ignorada: ${entry}`);
+      continue;
+    }
+    if (!mounts.includes(entry)) mounts.push(entry);
+  }
+}
+
 const args = [
   'run', '-i', '--rm', '--init', '--ipc=host', '--pull=never',
   '--name', name,
-  '--mount', `type=bind,source=${workspace},target=/workspace`,
+  '--mount', `type=bind,source=${envFile},target=/workspace/${repoName}/.env${canWrite ? '' : ',readonly'}`,
+  ...mounts.flatMap((m) => ['--mount', `type=bind,source=${join(workspace, m)},target=/workspace/${m}`]),
+  '-e', `QLIK_WORKSPACE_MOUNTS=${JSON.stringify(mounts)}`,
   '-e', 'PW_CHANNEL=chromium',
   '-e', `QLIK_ENV_PATH=/workspace/${repoName}/.env`,
   '-e', `QLIK_WORKSPACE_HOST=${workspace}`,
@@ -56,7 +78,7 @@ for (const key of ['QLIK_HOST', 'QLIK_MCP_PROFILE', 'QLIK_MCP_BUILD']) {
 let signalDir = null;
 let watcher = null;
 
-if (profile === 'write' || profile === 'all') {
+if (canWrite) {
   const port = await freePort();
   signalDir = mkdtempSync(join(tmpdir(), 'mcp-qlik-signal-'));
   args.push(
