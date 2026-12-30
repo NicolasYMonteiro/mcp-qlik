@@ -5,18 +5,15 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import https from 'node:https';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
 import { getConfig, normalizeSessionCookie } from '../config.js';
 import { warmCookieJar } from '../qix/cookieJar.js';
+import { displayLocalPath, resolveLocalPath } from './localPaths.js';
 import {
   encodeExternalPath,
   sanitizeExtensionName,
   sanitizeExternalPath,
 } from './upload.js';
-
-const mcpRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const repoRoot = join(mcpRoot, '..');
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -29,13 +26,6 @@ export const DEFAULT_EXTENSION_FILES = [
   'Painel_Geral_do_Secretario.js',
   'Painel_Geral_do_Secretario.css',
 ];
-
-function resolveLocalPath(localPath: string): string {
-  const raw = String(localPath || '').trim();
-  if (!raw) throw new Error('localPath vazio');
-  if (isAbsolute(raw)) return raw;
-  return resolve(repoRoot, raw);
-}
 
 async function httpsGet(
   host: string,
@@ -248,10 +238,11 @@ export async function fetchExtensionFile(opts: {
 
   let localPath: string | null = null;
   if (ok && opts.localPath) {
-    localPath = resolveLocalPath(opts.localPath);
-    const dir = dirname(localPath);
+    const target = resolveLocalPath(opts.localPath, 'write');
+    const dir = dirname(target);
     if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-    writeFileSync(localPath, body);
+    writeFileSync(target, body);
+    localPath = displayLocalPath(target);
   }
 
   let content: string | null = null;

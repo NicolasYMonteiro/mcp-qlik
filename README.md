@@ -17,3 +17,12 @@ npm run dev             # sobe o servidor stdio
 ```
 
 Requisitos: Node ≥ 20, Chrome (publish browser / login). Outros repos: bridge em `.cursor/mcp.json` apontando para este `src/index.ts` (ver docs).
+
+## Docker
+
+```bash
+npm run docker:build
+npm run docker:smoke
+```
+
+O cliente MCP chama `bin/run-mcp-docker.mjs` com Node. O login usa noVNC e as ferramentas de mashup acessam a pasta `Projetos`. Detalhes em [docs/docker.md](docs/docker.md).

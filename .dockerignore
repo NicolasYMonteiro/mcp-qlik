@@ -1,0 +1,20 @@
+# Só o necessário para o build entra no contexto.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!.env.example
+!src/
+!data/
+
+.env
+.env.*
+!.env.example
+.git
+node_modules
+dist
+scripts
+tmp
+tmp-*
+**/*.log
+**/*.tmp

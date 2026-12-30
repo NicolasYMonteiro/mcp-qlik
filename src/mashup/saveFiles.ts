@@ -4,8 +4,8 @@ import {
   readFileSync,
   statSync,
 } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, relative, sep } from 'node:path';
+import { displayLocalPath, resolveLocalPath } from './localPaths.js';
 import {
   sanitizeExtensionName,
   sanitizeExternalPath,
@@ -14,28 +14,10 @@ import {
   type UploadResult,
 } from './upload.js';
 
-const mcpRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const repoRoot = join(mcpRoot, '..');
-
 export type MashupSaveFileSpec = {
   fileName: string;
   localPath: string;
 };
-
-function resolveLocalPath(localPath: string): string {
-  const raw = String(localPath || '').trim();
-  if (!raw) throw new Error('localPath vazio');
-  if (isAbsolute(raw)) return raw;
-  const candidates = [
-    resolve(process.cwd(), raw),
-    resolve(repoRoot, raw),
-    resolve(mcpRoot, raw),
-  ];
-  for (const c of candidates) {
-    if (existsSync(c)) return c;
-  }
-  return candidates[0];
-}
 
 function listDirFiles(dir: string): Array<{ localPath: string; fileName: string }> {
   const out: Array<{ localPath: string; fileName: string }> = [];
@@ -82,9 +64,11 @@ export async function saveMashupFiles(opts: {
   const specs: MashupSaveFileSpec[] = [];
 
   if (opts.localDir) {
-    const dir = resolveLocalPath(opts.localDir);
+    const dir = resolveLocalPath(opts.localDir, 'read');
     if (!existsSync(dir) || !statSync(dir).isDirectory()) {
-      throw new Error(`localDir inválido: ${opts.localDir} (resolvido: ${dir})`);
+      throw new Error(
+        `localDir inválido: ${opts.localDir} (resolvido: ${displayLocalPath(dir)})`,
+      );
     }
     for (const f of listDirFiles(dir)) {
       specs.push({ fileName: f.fileName, localPath: f.localPath });
@@ -107,10 +91,10 @@ export async function saveMashupFiles(opts: {
   const seen = new Set<string>();
 
   for (const f of specs) {
-    const localPath = resolveLocalPath(f.localPath);
+    const localPath = resolveLocalPath(f.localPath, 'read');
     if (!existsSync(localPath)) {
       throw new Error(
-        `arquivo local não encontrado: ${f.localPath} (resolvido: ${localPath})`,
+        `arquivo local não encontrado: ${f.localPath} (resolvido: ${displayLocalPath(localPath)})`,
       );
     }
     const content = readFileSync(localPath);
@@ -120,7 +104,11 @@ export async function saveMashupFiles(opts: {
       throw new Error(`fileName duplicado no lote: ${fileName}`);
     }
     seen.add(fileName);
-    resolved.push({ fileName, localPath, bytes: content.length });
+    resolved.push({
+      fileName,
+      localPath: displayLocalPath(localPath),
+      bytes: content.length,
+    });
     payloads.push({ fileName, content });
   }
 

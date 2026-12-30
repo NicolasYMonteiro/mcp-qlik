@@ -20,7 +20,9 @@
     "smoke:stdio": "node scripts/mcp-stdio-smoke.mjs",
     "catalog:build": "tsx scripts/build-catalog.ts",
     "login:capture": "tsx scripts/login-capture.ts",
-    "mashup:upload": "tsx scripts/mashup-upload.ts"
+    "mashup:upload": "tsx scripts/mashup-upload.ts",
+    "docker:build": "docker build -t mcp-qlik:local .",
+    "docker:smoke": "node scripts/mcp-docker-smoke.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -38,5 +40,8 @@
     "@types/ws": "^8.18.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

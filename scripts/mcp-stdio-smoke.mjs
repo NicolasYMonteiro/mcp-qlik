@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const EXPECTED = {
-  all: 36,
+  all: 41,
   read: 23,
-  write: 17,
+  write: 22,
 };
 
 async function withServer(profile, fn) {
@@ -116,8 +116,8 @@ try {
 
   const union = new Set([...byProfile.read, ...byProfile.write]);
   console.log('union unique', union.size);
-  if (union.size !== 36) {
-    throw new Error(`união read∪write deveria ter 36 tools, veio ${union.size}`);
+  if (union.size !== EXPECTED.all) {
+    throw new Error(`união read∪write deveria ter ${EXPECTED.all} tools, veio ${union.size}`);
   }
 
   console.log('MCP_STDIO_SMOKE OK');

@@ -100,6 +100,17 @@ export class QixClient {
     return this.cfg;
   }
 
+  /** Descarta as sessões abertas e passa a usar as credenciais atuais. */
+  async reloadConfig(): Promise<void> {
+    const run = this.openChain.then(async () => {
+      await this.closeAll();
+      this.jarPromise = null;
+      this.cfg = getConfig();
+    });
+    this.openChain = run.catch(() => undefined);
+    await run;
+  }
+
   status() {
     return {
       host: this.cfg.host,

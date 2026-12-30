@@ -6,7 +6,8 @@ import { getTestAppId } from './qix/testApp.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
-const envPath = join(root, '.env');
+/** Arquivo de credenciais. No contêiner, QLIK_ENV_PATH aponta para o .env montado. */
+export const envPath = process.env.QLIK_ENV_PATH?.trim() || join(root, '.env');
 if (existsSync(envPath)) {
   loadEnv({ path: envPath });
 }

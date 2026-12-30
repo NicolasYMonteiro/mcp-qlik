@@ -6,10 +6,16 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type BrowserContext, type Page } from 'playwright';
+import { envPath } from '../config.js';
 import { playwrightChannel } from '../mashup/browserSession.js';
+import { displayLocalPath } from '../mashup/localPaths.js';
+import {
+  startVirtualDisplay,
+  usesVirtualDisplay,
+  type VirtualDisplay,
+} from './virtualDisplay.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const envPath = join(root, '.env');
 
 const SESSION_COOKIE_NAMES = ['X-Qlik-Session', 'X-Qlik-Session-HTTP'];
 
@@ -163,22 +169,30 @@ export async function runLoginCapture(opts?: {
   const startUrl = `https://${host}${prefix ? `/${prefix}` : ''}/hub`;
   const channel = playwrightChannel();
 
-  const browser = await chromium.launch({
-    headless: false,
-    channel,
-    args: ['--disable-dev-shm-usage'],
-  });
-
-  const context = await browser.newContext({
-    ignoreHTTPSErrors: true,
-    viewport: { width: 1280, height: 840 },
-    userAgent:
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-  });
-
-  const page = await context.newPage();
+  const screen: VirtualDisplay | null = usesVirtualDisplay()
+    ? await startVirtualDisplay()
+    : null;
+  let browser: Awaited<ReturnType<typeof chromium.launch>> | null = null;
 
   try {
+    browser = await chromium.launch({
+      headless: false,
+      channel,
+      args: screen
+        ? ['--disable-dev-shm-usage', '--window-position=0,0']
+        : ['--disable-dev-shm-usage'],
+      ...(screen ? { env: { ...process.env, DISPLAY: screen.display } } : {}),
+    });
+
+    const context = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      viewport: { width: 1280, height: 840 },
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    });
+
+    const page = await context.newPage();
+
     await page.goto(startUrl, {
       waitUntil: 'domcontentloaded',
       timeout: 90000,
@@ -230,12 +244,16 @@ export async function runLoginCapture(opts?: {
       cookieMasked: mask(sessionCookieValue),
       csrfMasked: mask(csrf),
       qpsUserOk,
-      envPath,
+      envPath: displayLocalPath(envPath),
       reason: qpsUserOk
-        ? 'login capturado; /qps/user ok; reinicie o MCP no Cursor se necessário'
+        ? 'login capturado; /qps/user ok'
         : 'login capturado mas /qps/user sem userId',
     };
   } finally {
-    await browser.close();
+    try {
+      await browser?.close();
+    } finally {
+      await screen?.stop();
+    }
   }
 }

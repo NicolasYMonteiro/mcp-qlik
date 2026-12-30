@@ -429,7 +429,7 @@ export function registerTools(
     {
       title: 'Login assistido (captura cookie/CSRF)',
       description:
-        'Abre Chrome headed (PW_CHANNEL=chrome), aguarda login humano, grava QLIK_SESSION_COOKIE + QLIK_CSRF_TOKEN no .env e confirma /qps/user. Bloqueante até login ou timeout. Não devolve cookie em claro. Reinicie o MCP no Cursor após capturar.',
+        'Abre Chrome headed (PW_CHANNEL=chrome), aguarda login humano, grava QLIK_SESSION_COOKIE + QLIK_CSRF_TOKEN no .env e confirma /qps/user. Bloqueante até login ou timeout. No Docker, o navegador abre via noVNC. Não devolve cookie em claro. Este processo passa a usar a nova sessão.',
       inputSchema: {
         timeoutMs: z
           .number()
@@ -442,7 +442,9 @@ export function registerTools(
     },
     async ({ timeoutMs }) => {
       try {
-        return ok(await runLoginCapture({ timeoutMs }));
+        const result = await runLoginCapture({ timeoutMs });
+        if (result.ok) await qix.reloadConfig();
+        return ok(result);
       } catch (err) {
         return fail(err);
       }
